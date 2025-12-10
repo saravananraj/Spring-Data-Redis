@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.repository.configuration.EnableRedisRepositories;
 import org.springframework.stereotype.Repository;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
@@ -13,7 +12,7 @@ import java.util.List;
 @EnableRedisRepositories
 public class ProductRepository {
 
-    public static final String PRODUCT_HASH = "PRODUCT_HASH";
+    public static final String PRODUCT_HASH = "PRODUCT";
 
     @Autowired
     RedisTemplate redisTemplate;
@@ -26,8 +25,13 @@ public class ProductRepository {
         return (Product) redisTemplate.opsForHash().get(PRODUCT_HASH, id);
     }
 
-    public Product saveProduct(@RequestBody Product product) {
-        redisTemplate.opsForHash().put(PRODUCT_HASH,product.getId(), product);
+    public Product saveProduct(Product product) {
+        redisTemplate.opsForHash().putIfAbsent(PRODUCT_HASH,product.getId(), product);
+        return product;
+    }
+
+    public Product updateProduct(Product product) {
+        redisTemplate.opsForHash().put(PRODUCT_HASH, product.getId(), product);
         return product;
     }
 
